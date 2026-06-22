@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <!-- 日本語を正しく表示する設定 -->
+    <meta charset="UTF-8">
+
+    <!-- ブラウザのタブに表示されるタイトル -->
+    <title>東京メトロサイコロ旅</title>
+
+    <style>
+        /* 画面全体の設定 */
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            text-align: center;
+        }
+
+        /* ボタンの見た目 */
+        button {
+            font-size: 24px;
+            padding: 15px 30px;
+            cursor: pointer;
+        }
+
+        /* 抽選結果を表示する場所 */
+        #results {
+            margin-top: 30px;
+            font-size: 24px;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- タイトル -->
+    <h1>東京メトロサイコロ旅</h1>
+
+    <!-- ボタンを押したら drawStations() を実行 -->
+    <button onclick="drawStations()">
+        候補駅を抽選
+    </button>
+
+    <!-- 抽選結果を書き込む場所 -->
+    <div id="results"></div>
+
+    <br>
+
+    <button onclick="rollDice()">
+    🎲 サイコロを振る
+    </button>
+
+    <div id="destination"></div>
+
+    <hr>
+
+    <h2>訪問履歴</h2>
+
+    <div id="history">
+    まだ訪問していません
+    </div>
+
+    <script>
+
+        // 駅一覧
+        // 今は20駅だけ
+        // 後で30駅、50駅、メトロ全駅へ増やせる
+        const stations = [
+            "神保町",
+            "上野",
+            "浅草",
+            "北千住",
+            "門前仲町",
+            "清澄白河",
+            "根津",
+            "千駄木",
+            "中野",
+            "高円寺",
+            "阿佐ヶ谷",
+            "秋葉原",
+            "御茶ノ水",
+            "銀座",
+            "新宿",
+            "池袋",
+            "赤坂",
+            "六本木",
+            "中目黒",
+            "葛西",
+            "西船橋",
+            "東京",
+            "新橋"
+        ];
+
+        // まだ行っていない駅
+        let availableStations = [...stations];
+
+        // サイコロを振る
+        function rollDice() {
+
+        // まだ候補駅がない
+        if (currentCandidates.length === 0) {
+        alert("先に候補駅を抽選してください！");
+        return;
+    }
+
+        // 1～6の数字を作る
+        const dice = Math.floor(Math.random() * 6) + 1;
+
+        // 出た目の駅を取得
+        const station = currentCandidates[dice - 1];
+
+        // 訪問履歴へ追加
+        visitHistory.push(station);
+
+        // 行った駅を除外
+        availableStations = availableStations.filter(
+        s => s !== station
+    );
+
+        // 表示
+        document.getElementById("destination").innerHTML =
+        `
+        <h2>サイコロ結果</h2>
+        <p>出目：${dice}</p>
+        <p>目的地：${station}</p>
+        `;
+
+        console.log(availableStations);
+
+        let historyHtml = "";
+
+        visitHistory.forEach((station, index) => {
+        historyHtml += `${index + 1}. ${station}<br>`;
+    });
+
+        document.getElementById("history").innerHTML =
+        historyHtml;
+}
+
+        // 現在の候補駅を保存
+        let currentCandidates = [];
+
+        // 訪問履歴
+        let visitHistory = [];
+
+        function drawStations() {
+
+        // 除外済み駅を除いたリストから抽選
+         let shuffled = [...availableStations]
+
+            .sort(() => Math.random() - 0.5);
+
+            // 先頭6駅を取得
+            let selected = shuffled.slice(0, 6);
+
+            // 後でサイコロで使うため保存
+            currentCandidates = selected;
+
+            // HTML表示用の文字列
+            let html = "<h2>今回の候補駅</h2>";
+
+            // 1～6番を付けて表示
+            selected.forEach((station, index) => {
+                html += `${index + 1}. ${station}<br>`;
+            });
+
+            // resultsに表示
+            document.getElementById("results").innerHTML = html;
+        }
+
+    </script>
+
+</body>
+
+</html>
